@@ -1,0 +1,28 @@
+{
+  "id": "rfm.preview.office",
+  "name": "Office & OpenOffice Previewer",
+  "version": "0.1.0",
+  "description": "Preview Microsoft Office (.docx, .xlsx, .xls, .xlsb, .pptx, .doc, .ppt) and OpenOffice/LibreOffice (.odt, .ods, .odp, .sxw, .sxc, .sxi) documents locally in a sandboxed iframe.",
+  "author": "William Wang",
+  "category": "viewer",
+  "apiVersion": 1,
+  "entry": "index.html",
+  "extensions": [
+    ".docx",
+    ".doc",
+    ".xlsx",
+    ".xls",
+    ".xlsb",
+    ".pptx",
+    ".ppt",
+    ".odt",
+    ".ods",
+    ".odp",
+    ".sxw",
+    ".sxc",
+    ".sxi"
+  ],
+  "defaultEnabled": true,
+  "bypassSizeLimit": false,
+  "maxFileSizeBytes": 52428800
+}

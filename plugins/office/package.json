@@ -1,0 +1,17 @@
+{
+  "name": "@rfm-plugins/office",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && vite build"
+  },
+  "dependencies": {
+    "@rfm-plugins/sdk": "*",
+    "docx-preview": "^0.3.3",
+    "jszip": "^3.10.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

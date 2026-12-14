@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  changes:
+    name: Detect Changed Modules
+    runs-on: ubuntu-latest
+    outputs:
+      sdk: ${{ steps.filter.outputs.sdk }}
+      office: ${{ steps.filter.outputs.office }}
+      scripts: ${{ steps.filter.outputs.scripts }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            sdk:
+              - 'shared/plugin-sdk/**'
+              - 'package*.json'
+              - 'tsconfig.base.json'
+              - 'vitest.config.ts'
+            office:
+              - 'plugins/office/**'
+            scripts:
+              - 'scripts/**'
+              - '.github/workflows/**'
+
+  verify:
+    name: TypeCheck, Test, Build & Package
+    needs: changes
+    if: needs.changes.outputs.sdk == 'true' || needs.changes.outputs.office == 'true' || needs.changes.outputs.scripts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:all
+      - run: npm run package:office
+      - run: npm audit --omit=dev --audit-level=high
+
+  ci-status-gate:
+    name: CI Status Gate
+    needs: [changes, verify]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate required checks
+        run: |
+          if [[ "${{ needs.changes.result }}" == "failure" || "${{ needs.changes.result }}" == "cancelled" ]]; then
+            echo "changes job failed or was cancelled"
+            exit 1
+          fi
+          if [[ "${{ needs.verify.result }}" == "failure" || "${{ needs.verify.result }}" == "cancelled" ]]; then
+            echo "verify job failed or was cancelled"
+            exit 1
+          fi
+          echo "All required checks passed or were safely skipped."

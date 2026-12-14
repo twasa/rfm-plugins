@@ -1,0 +1,23 @@
+{
+  "name": "rfm-plugins",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared/*",
+    "plugins/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "build:office": "npm run build --workspace=@rfm-plugins/office",
+    "build:all": "npm run build --workspaces --if-present",
+    "package:office": "node scripts/package-plugin.mjs office",
+    "deploy:office": "node scripts/deploy-local.mjs office"
+  },
+  "devDependencies": {
+    "happy-dom": "^15.11.7",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

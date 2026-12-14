@@ -1,0 +1,60 @@
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - '*-v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-plugin:
+    name: Build & Publish Per-Plugin Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse plugin slug and version from tag
+        id: parse
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^([a-z0-9-]+)-v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
+            echo "Invalid plugin release tag format: $TAG (expected <slug>-v<X.Y.Z>)"
+            exit 1
+          fi
+          SLUG="${BASH_REMATCH[1]}"
+          VERSION="${BASH_REMATCH[2]}"
+          if [[ ! -d "plugins/${SLUG}" ]]; then
+            echo "Unknown plugin directory: plugins/${SLUG}"
+            exit 1
+          fi
+          echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build --workspace="@rfm-plugins/${{ steps.parse.outputs.slug }}"
+      - name: Package plugin archive and checksums
+        env:
+          EXPECTED_TAG_VERSION: ${{ steps.parse.outputs.version }}
+        run: node scripts/package-plugin.mjs "${{ steps.parse.outputs.slug }}"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SLUG="${{ steps.parse.outputs.slug }}"
+          VERSION="${{ steps.parse.outputs.version }}"
+          gh release create "${GITHUB_REF_NAME}" \
+            "release-dist/rfm-plugin-${SLUG}_${VERSION}.zip" \
+            "release-dist/SHA256SUMS.txt" \
+            --title "rfm-plugin-${SLUG} v${VERSION}" \
+            --generate-notes
