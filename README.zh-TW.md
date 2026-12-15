@@ -12,10 +12,20 @@
 
 ## 安裝方式
 
+### 一鍵安裝／升級（推薦 — Rust File Manager v0.15.0+）
+
 1. 從 [GitHub Releases](https://github.com/twasa/rfm-plugins/releases) 下載對應外掛的 `.zip`（例如 `rfm-plugin-office_0.1.0.zip`，Windows / macOS / Linux 三平台通用）。
-2. 在 Rust File Manager 開啟 **設定 → 獨立外掛**，點擊 **外掛目錄**。
-3. 將壓縮檔解壓至該目錄，確認路徑為 `<plugins_dir>/<plugin-id>/plugin.json`。
-4. 點擊 **重新掃描外掛** 即可立即生效，無需重啟或更新主程式。
+2. 在 Rust File Manager 開啟 **設定 → 獨立外掛**，點擊 **從 ZIP 安裝外掛**。
+3. 選取下載的 `.zip`（或 `.rfmp`）壓縮檔，主程式會自動驗證 `plugin.json`、解壓至外部外掛目錄並立即載入生效，無需重啟或更新主程式。
+
+- **升級外掛**：再次點擊 **從 ZIP 安裝外掛** 並選取新版本壓縮檔，系統會依外掛 ID 自動覆蓋升級並重新載入。
+- **移除外掛**：於 **設定 → 獨立外掛** 清單中，點擊標示 **外部外掛** 項目右側的移除（垃圾桶）圖示（**解除安裝此外部外掛**）即可立即移除並卸載。
+
+### 手動安裝（適用於 v0.14.x 或離線／腳本部署）
+
+1. 在 Rust File Manager 開啟 **設定 → 獨立外掛**，點擊 **外掛目錄**。
+2. 將壓縮檔解壓至該目錄，確認路徑為 `<plugins_dir>/<plugin-id>/plugin.json`。
+3. 點擊 **重新掃描外掛** 即可立即生效，無需重啟或更新主程式。
 
 ## 本地開發與測試
 
